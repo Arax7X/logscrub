@@ -1,0 +1,4 @@
+2026-03-02 10:00:01 login user=jo@example.com from 203.0.113.9
+2026-03-02 10:00:02 GET /v1 Authorization: Bearer abc123def456ghi
+2026-03-02 10:00:03 refund to NL91 ABNA 0417 1643 00 for jo@example.com
+2026-03-02 10:00:04 db postgres://app:hunter2pass@db:5432/main order 1234567890123
