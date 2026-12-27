@@ -92,7 +92,8 @@ KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 class Scrubber:
     """Replaces each value with a label, the same label every time it appears."""
 
-    def __init__(self, skip=(), also=()):
+    def __init__(self, skip=(), also=(), keep_private=False):
+        self.keep_private = keep_private
         self.skip = set(skip)
         self.also = [re.compile(pattern) for pattern in also]
         self.seen = {}
@@ -146,6 +147,8 @@ class Scrubber:
                 whole = match.group(0)
                 value = match.groupdict().get("v") or whole
                 if value.startswith("<") or (test and not test(value)):
+                    return whole
+                if kind == "ip" and self.keep_private and ipaddress.ip_address(value).is_private:
                     return whole
                 start = match.start("v") - match.start() if "v" in match.groupdict() else 0
                 return whole[:start] + self._label(kind, value) + whole[start + len(value):]
@@ -204,6 +207,8 @@ def main(argv=None):
                         choices=sorted({k for k, _, _ in RULES} | {"key"}), help="leave this kind in")
     parser.add_argument("--also", action="append", default=[], metavar="REGEX",
                         help="also remove text matching this, such as customer numbers")
+    parser.add_argument("--keep-private-ips", action="store_true",
+                        help="leave addresses such as 10.x and 192.168.x in")
     parser.add_argument("--check", action="store_true",
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
@@ -212,7 +217,7 @@ def main(argv=None):
     if args.github and not args.check:
         parser.error("--github needs --check")
     try:
-        scrubber = Scrubber(args.keep, args.also)
+        scrubber = Scrubber(args.keep, args.also, args.keep_private_ips)
     except re.error as error:
         parser.error(f"--also is not a valid pattern: {error}")
     status = 0

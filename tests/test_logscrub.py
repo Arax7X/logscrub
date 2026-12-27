@@ -115,6 +115,11 @@ class Mac(unittest.TestCase):
         line = logscrub.Scrubber().line("dhcp aa:bb:cc:00:11:22 and AA-BB-CC-00-11-22 at 12:30:45")
         self.assertEqual(line, "dhcp <mac_1> and <mac_2> at 12:30:45")
 
+class PrivateAddresses(unittest.TestCase):
+    def test_only_public_addresses_go(self):
+        line = logscrub.Scrubber(keep_private=True).line("10.0.0.5 -> 8.8.8.8")
+        self.assertEqual(line, "10.0.0.5 -> <ip_1>")
+
 
 if __name__ == "__main__":
     unittest.main()
