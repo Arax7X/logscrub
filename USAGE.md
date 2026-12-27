@@ -21,7 +21,7 @@ With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Arax7X/logscrub
-    rev: v0.2.0
+    rev: v0.2.1
     hooks:
       - id: logscrub
 ```
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Arax7X/logscrub@v0.2.0
+      - uses: Arax7X/logscrub@v0.2.1
         with:
           path: logs
 ```
