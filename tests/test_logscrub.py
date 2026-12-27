@@ -43,6 +43,17 @@ class Logscrub(unittest.TestCase):
         ]:
             self.assertNotIn(secret, scrub(text), text)
 
+    def test_private_key_blocks(self):
+        begin, end = "-----BEGIN RSA PRIVATE " + "KEY-----", "-----END RSA PRIVATE " + "KEY-----"
+        s = Scrubber()
+        out = "".join(s.line(line) for line in
+                      ["start\n", begin + "\n", "MIIEsecret\n", end + "\n", "done\n"])
+        self.assertNotIn("MIIEsecret", out)
+        self.assertTrue(out.startswith("start\n") and out.endswith("done\n"))
+        self.assertEqual(out.count("\n"), 5)
+        one = scrub(f'{{"k":"{begin}\\nMIIEsecret\\n{end}","ok":1}}')
+        self.assertEqual(one, '{"k":"<private_key>","ok":1}')
+
     def test_leaves_ordinary_text_alone(self):
         for text in ["2026-03-02 10:00:01 done", "order 1234567890123",
                      "version 1.2.3.4.5", "tokens=512 used", "token_count: 90", "Session: started", "std::vector", "took 250 ms"]:

@@ -73,6 +73,10 @@ RULES = [
 COMPILED = [(kind, re.compile(pattern), test) for kind, pattern, test in RULES]
 
 
+KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
+KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
+
+
 class Scrubber:
     """Replaces each value with a label, the same label every time it appears."""
 
@@ -80,6 +84,7 @@ class Scrubber:
         self.skip = set(skip)
         self.seen = {}
         self.counts = Counter()
+        self.in_key = False
 
     def _label(self, kind: str, value: str) -> str:
         key = (kind, value)
@@ -89,7 +94,37 @@ class Scrubber:
         self.counts[kind] += 1
         return self.seen[key]
 
+    def _keys(self, text: str) -> str:
+        """Replace private key blocks, which usually run over many lines."""
+        body = text.rstrip("\r\n")
+        ending = text[len(body):]
+        out = ""
+        while body:
+            if self.in_key:
+                end = KEY_END.search(body)
+                if not out:
+                    self.counts["key"] += 1
+                    out = "<private_key>"
+                if not end:
+                    return out + ending
+                self.in_key, body = False, body[end.end():]
+            else:
+                begin = KEY_BEGIN.search(body)
+                if not begin:
+                    return out + body + ending
+                out += body[:begin.start()]
+                self.counts["key"] += 1
+                out += "<private_key>"
+                self.in_key, body = True, body[begin.end():]
+                end = KEY_END.search(body)
+                if not end:
+                    return out + ending
+                self.in_key, body = False, body[end.end():]
+        return out + ending
+
     def line(self, text: str) -> str:
+        if "key" not in self.skip:
+            text = self._keys(text)
         for kind, pattern, test in COMPILED:
             if kind in self.skip:
                 continue
@@ -150,7 +185,7 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("files", nargs="*", help="log files or folders; standard input if none")
     parser.add_argument("--keep", action="append", default=[],
-                        choices=sorted({k for k, _, _ in RULES}), help="leave this kind in")
+                        choices=sorted({k for k, _, _ in RULES} | {"key"}), help="leave this kind in")
     parser.add_argument("--check", action="store_true",
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
@@ -167,6 +202,7 @@ def main(argv=None):
         return 2
     for name in names:
         label = "stdin" if name == "-" else name
+        scrubber.in_key = False
         try:
             stream = sys.stdin.buffer if name == "-" else open(name, "rb")
             try:
