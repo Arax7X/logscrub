@@ -209,6 +209,7 @@ def main(argv=None):
                         help="also remove text matching this, such as customer numbers")
     parser.add_argument("--keep-private-ips", action="store_true",
                         help="leave addresses such as 10.x and 192.168.x in")
+    parser.add_argument("-o", "--output", help="write the cleaned log here")
     parser.add_argument("--check", action="store_true",
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
@@ -220,6 +221,12 @@ def main(argv=None):
         scrubber = Scrubber(args.keep, args.also, args.keep_private_ips)
     except re.error as error:
         parser.error(f"--also is not a valid pattern: {error}")
+    out = None if args.check else sys.stdout.buffer
+    if args.output and not args.check:
+        # Opening the output would empty an input of the same name.
+        if any(f != "-" and Path(f).resolve() == Path(args.output).resolve() for f in args.files):
+            parser.error("--output must not be one of the input files")
+        out = open(args.output, "wb")
     status = 0
     try:
         names = _expand(args.files or ["-"])
@@ -236,7 +243,7 @@ def main(argv=None):
                     before = Counter(scrubber.counts)
                     cleaned = scrubber.line(line)
                     if not args.check:
-                        sys.stdout.buffer.write(cleaned.encode("utf-8", "surrogateescape"))
+                        out.write(cleaned.encode("utf-8", "surrogateescape"))
                         continue
                     # Only the kinds are reported, never the values themselves.
                     kinds = ", ".join(sorted(scrubber.counts - before))
@@ -256,6 +263,8 @@ def main(argv=None):
                 print(f"::error file={_escape(label, True)},title=logscrub::"
                       f"{_escape(str(error))}")
             status = 2
+    if args.output and not args.check:
+        out.close()
     summary = ", ".join(f"{n} {kind}" for kind, n in sorted(scrubber.counts.items()))
     print(f"logscrub: {summary or 'nothing'} {'found' if args.check else 'removed'}",
           file=sys.stderr)

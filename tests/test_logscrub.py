@@ -120,6 +120,17 @@ class PrivateAddresses(unittest.TestCase):
         line = logscrub.Scrubber(keep_private=True).line("10.0.0.5 -> 8.8.8.8")
         self.assertEqual(line, "10.0.0.5 -> <ip_1>")
 
+class Output(unittest.TestCase):
+    def test_output_file_and_input_protection(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):
+            source, target = Path(folder) / "a.log", Path(folder) / "b.log"
+            source.write_bytes(b"mail a@example.com\n")
+            self.assertEqual(logscrub.main([str(source), "-o", str(target)]), 0)
+            self.assertEqual(target.read_bytes(), b"mail <email_1>\n")
+            with self.assertRaises(SystemExit):
+                logscrub.main([str(source), "-o", str(source)])
+            self.assertEqual(source.read_bytes(), b"mail a@example.com\n")
+
 
 if __name__ == "__main__":
     unittest.main()
