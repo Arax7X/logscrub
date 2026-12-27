@@ -57,3 +57,11 @@ python -m unittest discover -s tests
 ## Your own patterns
 
 `--also REGEX` also removes whatever the pattern matches, for example `--also "CUST-\d+"`. It can be repeated. This is on the main branch and not yet in a release.
+
+## Network addresses and output
+
+```sh
+logscrub app.log --keep-private-ips -o clean.log
+```
+
+MAC addresses are removed too.
