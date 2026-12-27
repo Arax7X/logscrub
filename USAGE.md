@@ -65,3 +65,7 @@ logscrub app.log --keep-private-ips -o clean.log
 ```
 
 MAC addresses are removed too.
+
+## What gets removed
+
+`logscrub --list-kinds` prints the names you can pass to `--keep`.
