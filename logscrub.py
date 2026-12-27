@@ -91,8 +91,9 @@ KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 class Scrubber:
     """Replaces each value with a label, the same label every time it appears."""
 
-    def __init__(self, skip=()):
+    def __init__(self, skip=(), also=()):
         self.skip = set(skip)
+        self.also = [re.compile(pattern) for pattern in also]
         self.seen = {}
         self.counts = Counter()
         self.in_key = False
@@ -149,6 +150,9 @@ class Scrubber:
                 return whole[:start] + self._label(kind, value) + whole[start + len(value):]
 
             text = pattern.sub(replace, text)
+        for pattern in self.also:
+            text = pattern.sub(
+                lambda m: self._label("custom", m.group(0)) if m.group(0) else "", text)
         return text
 
 
@@ -197,6 +201,8 @@ def main(argv=None):
     parser.add_argument("files", nargs="*", help="log files or folders; standard input if none")
     parser.add_argument("--keep", action="append", default=[],
                         choices=sorted({k for k, _, _ in RULES} | {"key"}), help="leave this kind in")
+    parser.add_argument("--also", action="append", default=[], metavar="REGEX",
+                        help="also remove text matching this, such as customer numbers")
     parser.add_argument("--check", action="store_true",
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
@@ -204,7 +210,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.github and not args.check:
         parser.error("--github needs --check")
-    scrubber = Scrubber(args.keep)
+    try:
+        scrubber = Scrubber(args.keep, args.also)
+    except re.error as error:
+        parser.error(f"--also is not a valid pattern: {error}")
     status = 0
     try:
         names = _expand(args.files or ["-"])

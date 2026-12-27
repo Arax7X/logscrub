@@ -104,6 +104,11 @@ class Logscrub(unittest.TestCase):
         self.assertEqual(self.check(b"\x1f\x8b\x08\x00data")[0], 2)
         self.assertEqual(self.check(b"ok\n" * 3000 + b"\x00")[0], 2)
 
+class Also(unittest.TestCase):
+    def test_own_pattern(self):
+        cleaned = Scrubber(also=[r"CUST-\d+"]).line("order for CUST-1234 and CUST-1234\n")
+        self.assertEqual(cleaned, "order for <custom_1> and <custom_1>\n")
+
 
 if __name__ == "__main__":
     unittest.main()

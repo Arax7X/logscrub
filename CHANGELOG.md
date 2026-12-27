@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--also REGEX` removes your own kinds of value, such as customer numbers.
+
 ## 0.2.1
 
 - Removes passwords in escaped JSON, XML tags, command line options, braces and more session cookies
