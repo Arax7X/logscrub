@@ -29,6 +29,11 @@ def _iban(text: str) -> bool:
     return int("".join(str(int(c, 36)) for c in value[4:] + value[:4])) % 97 == 1
 
 
+IBAN_COUNTRIES = frozenset(
+    "AD AT BE BG CH CY CZ DE DK EE ES FI FR GB GI GR HR HU IE IS IT LI LT LU LV MC MT "
+    "NL NO PL PT RO SE SI SK SM VA".split())
+
+
 def _ip(text: str) -> bool:
     try:
         ipaddress.ip_address(text)
@@ -37,15 +42,27 @@ def _ip(text: str) -> bool:
     return True
 
 
+# Matches inside longer names too: DB_PASSWORD, client_secret, refreshToken.
+KEYS = (r"(?:password|passwd|pwd|secret(?:[_-](?:access[_-])?key)?"
+        r"|api[_-]?key|access[_-]?key|token)")
+
 # (kind, pattern, extra test). A group called "v" limits what gets replaced.
 RULES = [
     ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/=-]{8,})", None),
     ("token", r"\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*", None),
-    ("secret", r"(?i)\b(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|token)"
-               r"[\"']?\s*[=:]\s*[\"']?(?P<v>[^\s\"'&,;<>]{3,})", None),
+    ("token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}"
+              r"|sk-[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
+              r"|npm_[A-Za-z0-9]{36}|[sr]k_live_[A-Za-z0-9]{20,})", None),
+    ("token", r"(?i)authorization[\"']?\s*[:=]\s*(?:token|apikey)\s+(?P<v>[^\s\"',;]{8,})", None),
+    # A quoted value can hold spaces, so it is tried before the unquoted form.
+    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<q>[\"'])(?P<v>(?:(?!(?P=q)).){{3,}})(?P=q)", None),
+    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
+    ("secret", r"(?i)\bsession(?:[_-]?id)?=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/@]+)@", None),
-    ("email", r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
+    ("email", r"(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
     ("iban", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", _iban),
+    ("iban", r"\b[a-z]{2}\d{2}[a-z0-9]{11,30}\b",
+     lambda t: t[:2].upper() in IBAN_COUNTRIES and _iban(t)),
     ("card", r"(?<![\w.-])\d(?:[ -]?\d){12,18}(?![\w-])", _card),
     ("ip", r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)", _ip),
     ("ip", r"(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])",
