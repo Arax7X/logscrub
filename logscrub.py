@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 
 def _luhn(digits: str) -> bool:
@@ -56,10 +56,21 @@ RULES = [
               r"|sk-[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
               r"|npm_[A-Za-z0-9]{36}|[sr]k_live_[A-Za-z0-9]{20,})", None),
     ("token", r"(?i)authorization[\"']?\s*[:=]\s*(?:token|apikey)\s+(?P<v>[^\s\"',;]{8,})", None),
+    # JSON that was logged inside another string has escaped quotes.
+    ("secret", rf'(?i){KEYS}\\"\s*:\s*\\"(?P<v>(?:(?!\\").){{3,}})\\"', None),
+    ("secret", rf"(?i)<[\w.:-]{{0,60}}?{KEYS}>(?P<v>[^<]{{3,}})</", None),
+    ("secret", rf"(?i)(?<![\w-])--[\w-]{{0,40}}?{KEYS}\s+(?P<q>[\"'])(?P<v>(?:(?!(?P=q)).){{3,}})(?P=q)", None),
+    ("secret", rf"(?i)(?<![\w-])--[\w-]{{0,40}}?{KEYS}\s+(?P<v>[^\s\"'<>-][^\s\"'<>]{{2,}})", None),
+    # user:password given to curl; numbers alone are a user and group id.
+    ("secret", r"(?<!\S)(?:-u|--user)\s+[\"']?[^\s:\"']+:(?P<v>[^\s\"'<>]{3,})",
+     lambda t: not t.isdigit()),
+    ("secret", r"\bredis-cli\b.{0,200}?\s-a\s+[\"']?(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
+    # Connection strings put a value with ; in braces.
+    ("secret", rf"(?i){KEYS}\s*=\s*\{{(?P<v>[^}}]{{3,}})\}}", None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
     ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<q>[\"'])(?P<v>(?:(?!(?P=q)).){{3,}})(?P=q)", None),
     ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
-    ("secret", r"(?i)\bsession(?:[_-]?id)?=(?P<v>[^\s;&,\"'<>]{8,})", None),
+    ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/@]+)@", None),
     ("email", r"(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
     ("iban", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", _iban),

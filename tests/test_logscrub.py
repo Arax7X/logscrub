@@ -1,6 +1,7 @@
 import contextlib
 import io
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -57,6 +58,28 @@ class Logscrub(unittest.TestCase):
     def test_leaves_ordinary_text_alone(self):
         for text in ["2026-03-02 10:00:01 done", "order 1234567890123",
                      "version 1.2.3.4.5", "tokens=512 used", "token_count: 90", "Session: started", "std::vector", "took 250 ms"]:
+            self.assertEqual(scrub(text), text)
+
+    def test_passwords_in_awkward_places(self):
+        for text in (r'{\"password\":\"Hunter2secret\"}', "<password>Hunter2secret</password>",
+                     "<ns:Password>Hunter2secret</ns:Password>", "--password Hunter2secret",
+                     "--api-key 'Hunter2secret'", "curl -u admin:Hunter2secret https://x",
+                     "Set-Cookie: sid=Hunter2secret; HttpOnly", "JSESSIONID=Hunter2secret",
+                     "Pwd={Hunter2;secret};x=1", "redis-cli -a Hunter2secret ping"):
+            once = scrub(text)
+            self.assertNotIn("Hunter2", once, text)
+            self.assertNotIn(";secret", once, text)
+            self.assertEqual(scrub(once), once, text)
+
+    def test_long_lines_stay_fast(self):
+        start = time.monotonic()
+        for text in ("--" * 20000 + "password", "<" + "a" * 40000, "redis-cli " * 4000):
+            scrub(text)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_options_that_are_not_passwords_stay(self):
+        for text in ["docker run -u 1000:1000 app", "--token-file /run/t", "--password --verbose",
+                     "git push -u origin main", "<tokens>512</tokens>"]:
             self.assertEqual(scrub(text), text)
 
     def test_running_twice_changes_nothing(self):

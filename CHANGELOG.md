@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Removes passwords in escaped JSON, XML tags, command line options, braces and more session cookies
+
 ## 0.2.0
 
 - New GitHub Action and pre-commit hook that stop logs with personal data
