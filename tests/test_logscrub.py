@@ -1,6 +1,10 @@
+import contextlib
+import io
+import tempfile
 import unittest
+from pathlib import Path
 
-from logscrub import Scrubber
+from logscrub import Scrubber, main
 
 
 def scrub(text):
@@ -47,6 +51,24 @@ class Logscrub(unittest.TestCase):
     def test_running_twice_changes_nothing(self):
         once = scrub("token=abc123 mail a@x.io")
         self.assertEqual(scrub(once), once)
+
+    def check(self, content):
+        with tempfile.TemporaryDirectory() as folder, \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()):
+            (Path(folder) / "a.log").write_bytes(content)
+            return main(["--check", "--github", folder]), out.getvalue()
+
+    def test_check_names_the_line_but_not_the_value(self):
+        code, out = self.check(b"ok\r\nmail a@x.io\r\n")
+        self.assertEqual(code, 1)
+        self.assertIn("a.log,line=2,title=logscrub::email", out)
+        self.assertNotIn("a@x.io", out)
+
+    def test_utf16_is_checked_and_binary_is_not_a_pass(self):
+        self.assertEqual(self.check("mail a@x.io\n".encode("utf-16"))[0], 1)
+        self.assertEqual(self.check(b"\x1f\x8b\x08\x00data")[0], 2)
+        self.assertEqual(self.check(b"ok\n" * 3000 + b"\x00")[0], 2)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,14 @@
 """Remove personal data and tokens from logs before you share them."""
 
 import argparse
+import io
 import ipaddress
 import re
 import sys
 from collections import Counter
+from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def _luhn(digits: str) -> bool:
@@ -104,35 +106,98 @@ class Scrubber:
         return text
 
 
+def lines(stream):
+    """Text lines of a log, or ValueError if it cannot be read as text."""
+    head = stream.peek(4096)[:4096]
+    utf16 = head.startswith((b"\xff\xfe", b"\xfe\xff"))
+    if not utf16 and (head.startswith(b"\x1f\x8b") or b"\0" in head):
+        raise ValueError("compressed or binary file, not checked")
+    # surrogateescape keeps unusual bytes exactly as they were
+    text = io.TextIOWrapper(stream, encoding="utf-16" if utf16 else "utf-8",
+                            errors="replace" if utf16 else "surrogateescape", newline="\n")
+    try:
+        for line in text:
+            if "\0" in line:
+                raise ValueError("binary data in the file, not fully checked")
+            yield line
+    finally:
+        text.detach()
+
+
+def _expand(names):
+    """Files as given, and every file inside any folder."""
+    found = []
+    for name in names:
+        path = Path(name)
+        if name != "-" and path.is_dir():
+            inside = sorted(str(p) for p in path.rglob("*")
+                            if p.is_file() and ".git" not in p.parts)
+            if not inside:
+                raise ValueError(f"no files in {name}")
+            found += inside
+        else:
+            found.append(name)
+    return found
+
+
+def _escape(text: str, is_property: bool = False) -> str:
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return text.replace(":", "%3A").replace(",", "%2C") if is_property else text
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="logscrub", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("files", nargs="*", help="log files; standard input if none")
+    parser.add_argument("files", nargs="*", help="log files or folders; standard input if none")
     parser.add_argument("--keep", action="append", default=[],
                         choices=sorted({k for k, _, _ in RULES}), help="leave this kind in")
     parser.add_argument("--check", action="store_true",
-                        help="print nothing; exit 1 if anything would be removed")
+                        help="list the lines that have something, exit 1 if any do")
+    parser.add_argument("--github", action="store_true",
+                        help="with --check, print GitHub Actions annotations")
     args = parser.parse_args(argv)
+    if args.github and not args.check:
+        parser.error("--github needs --check")
     scrubber = Scrubber(args.keep)
+    status = 0
     try:
-        for name in args.files or ["-"]:
+        names = _expand(args.files or ["-"])
+    except ValueError as error:
+        print(f"logscrub: {error}", file=sys.stderr)
+        return 2
+    for name in names:
+        label = "stdin" if name == "-" else name
+        try:
             stream = sys.stdin.buffer if name == "-" else open(name, "rb")
             try:
-                for raw in stream:
-                    # surrogateescape keeps unusual bytes exactly as they were
-                    cleaned = scrubber.line(raw.decode("utf-8", "surrogateescape"))
+                for number, line in enumerate(lines(stream), 1):
+                    before = Counter(scrubber.counts)
+                    cleaned = scrubber.line(line)
                     if not args.check:
                         sys.stdout.buffer.write(cleaned.encode("utf-8", "surrogateescape"))
+                        continue
+                    # Only the kinds are reported, never the values themselves.
+                    kinds = ", ".join(sorted(scrubber.counts - before))
+                    if not kinds:
+                        continue
+                    if args.github:
+                        print(f"::error file={_escape(label, True)},line={number},"
+                              f"title=logscrub::{kinds}")
+                    else:
+                        print(f"{label}:{number}: {kinds}")
             finally:
                 if name != "-":
                     stream.close()
-    except OSError as error:
-        print(f"logscrub: {error}", file=sys.stderr)
-        return 2
+        except (OSError, ValueError) as error:
+            print(f"logscrub: {label}: {error}", file=sys.stderr)
+            if args.github:
+                print(f"::error file={_escape(label, True)},title=logscrub::"
+                      f"{_escape(str(error))}")
+            status = 2
     summary = ", ".join(f"{n} {kind}" for kind, n in sorted(scrubber.counts.items()))
     print(f"logscrub: {summary or 'nothing'} {'found' if args.check else 'removed'}",
           file=sys.stderr)
-    return 1 if args.check and scrubber.counts else 0
+    return status or (1 if args.check and scrubber.counts else 0)
 
 
 if __name__ == "__main__":

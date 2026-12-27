@@ -1,0 +1,6 @@
+- id: logscrub
+  name: logscrub
+  description: Stop logs with personal data or tokens from being committed
+  entry: logscrub --check
+  language: python
+  files: \.log$

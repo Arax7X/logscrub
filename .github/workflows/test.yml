@@ -27,3 +27,22 @@ jobs:
         shell: bash {0}
         run: |
           python logscrub.py examples/app.log
+
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the action on a log with personal data
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples
+      - name: It must have failed
+        run: test "${{ steps.bad.outcome }}" = failure
+      - run: mkdir clean && echo "service started" > clean/app.log
+      - name: A clean log passes
+        uses: ./
+        with:
+          path: clean

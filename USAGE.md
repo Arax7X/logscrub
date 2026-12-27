@@ -8,11 +8,45 @@ logscrub app.log > clean.log
 kubectl logs my-pod | logscrub
 ```
 
-`--keep ip` leaves a kind in. `--check` prints nothing and exits 1 if anything would be
-removed.
+`--keep ip` leaves a kind in. `--check` lists the lines that have something (never the values)
+and exits 1 if there are any.
 
 It works on patterns, one line at a time, so it cannot find everything (names and postal
 addresses, for example). Look over the result before sharing it.
+
+## Stop it before it is committed
+
+With [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Arax7X/logscrub
+    rev: v0.2.0
+    hooks:
+      - id: logscrub
+```
+
+It checks `.log` files; set `files:` for other names.
+
+## In GitHub Actions
+
+```yaml
+name: Logs
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  logscrub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Arax7X/logscrub@v0.2.0
+        with:
+          path: logs
+```
+
+This blocks a merge, but the data is already in the branch's history by then. Use the
+pre-commit hook to keep it out in the first place.
 
 ## Development
 

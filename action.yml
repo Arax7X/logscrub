@@ -1,0 +1,16 @@
+name: Logscrub
+description: Fail the job when logs contain personal data or tokens
+inputs:
+  path:
+    description: File or folder of logs to check
+    default: logs
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # Passed as a variable so that input text is never run as shell code.
+        TARGET: ${{ inputs.path }}
+      run: |
+        # -I keeps Python from importing files out of the repository being checked.
+        python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from logscrub import main; raise SystemExit(main())' "$GITHUB_ACTION_PATH" --check --github -- "$TARGET"

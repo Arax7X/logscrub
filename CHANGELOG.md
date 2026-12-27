@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- New GitHub Action and pre-commit hook that stop logs with personal data
+- `--check` lists the lines, and folders can be given
+- UTF-16 logs are cleaned instead of passed through unchanged
+- Compressed and binary files are reported instead of looking clean
+
 ## 0.1.0
 
 - First version
