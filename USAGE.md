@@ -53,3 +53,7 @@ pre-commit hook to keep it out in the first place.
 ```sh
 python -m unittest discover -s tests
 ```
+
+## Your own patterns
+
+`--also REGEX` also removes whatever the pattern matches, for example `--also "CUST-\d+"`. It can be repeated. This is on the main branch and not yet in a release.
