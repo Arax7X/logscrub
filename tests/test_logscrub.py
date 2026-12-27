@@ -1,3 +1,4 @@
+import logscrub
 import contextlib
 import io
 import tempfile
@@ -108,6 +109,11 @@ class Also(unittest.TestCase):
     def test_own_pattern(self):
         cleaned = Scrubber(also=[r"CUST-\d+"]).line("order for CUST-1234 and CUST-1234\n")
         self.assertEqual(cleaned, "order for <custom_1> and <custom_1>\n")
+
+class Mac(unittest.TestCase):
+    def test_mac_address(self):
+        line = logscrub.Scrubber().line("dhcp aa:bb:cc:00:11:22 and AA-BB-CC-00-11-22 at 12:30:45")
+        self.assertEqual(line, "dhcp <mac_1> and <mac_2> at 12:30:45")
 
 
 if __name__ == "__main__":
