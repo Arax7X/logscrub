@@ -214,7 +214,11 @@ def main(argv=None):
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
                         help="with --check, print GitHub Actions annotations")
+    parser.add_argument("--list-kinds", action="store_true", help="show what is removed and stop")
     args = parser.parse_args(argv)
+    if args.list_kinds:
+        print("\n".join(sorted({k for k, _, _ in RULES} | {"key"})))
+        return 0
     if args.github and not args.check:
         parser.error("--github needs --check")
     try:

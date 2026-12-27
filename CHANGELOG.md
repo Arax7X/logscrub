@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--list-kinds` shows what is removed.
 - `--also REGEX` removes your own kinds of value, such as customer numbers.
 
 ## 0.2.1

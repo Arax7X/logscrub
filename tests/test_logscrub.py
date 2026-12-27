@@ -131,6 +131,13 @@ class Output(unittest.TestCase):
                 logscrub.main([str(source), "-o", str(source)])
             self.assertEqual(source.read_bytes(), b"mail a@example.com\n")
 
+class ListKinds(unittest.TestCase):
+    def test_kinds_are_listed(self):
+        import contextlib, io, logscrub
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(logscrub.main(["--list-kinds"]), 0)
+        self.assertIn("key", out.getvalue().split())
+
 
 if __name__ == "__main__":
     unittest.main()
