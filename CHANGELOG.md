@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Slack and Discord webhook addresses and GitLab, Hugging Face and webhook signing keys are removed.
 - Status words and placeholders (`token: expired`, `secret=None`, `${SECRET}`, `basic authentication`) are no longer reported as secrets.
 - An IBAN followed by a word in capitals, such as `BIC` or `EUR`, is no longer missed.
 - A password with `@` in a connection URL is removed whole, not only up to the first `@`.

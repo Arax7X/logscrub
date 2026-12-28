@@ -62,7 +62,11 @@ RULES = [
     ("token", r"\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*", None),
     ("token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}"
               r"|sk-[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
-              r"|npm_[A-Za-z0-9]{36}|[sr]k_live_[A-Za-z0-9]{20,})", None),
+              r"|npm_[A-Za-z0-9]{36}|[sr]k_live_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{24,}"
+              r"|glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,})", None),
+    # A webhook address is itself the key: anyone who has it can post.
+    ("token", r"\bhooks\.slack\.com/(?:services|workflows)/(?P<v>[A-Za-z0-9/_-]{20,})", None),
+    ("token", r"\bdiscord(?:app)?\.com/api/webhooks/\d+/(?P<v>[A-Za-z0-9_-]{30,})", None),
     ("token", r"(?i)authorization[\"']?\s*[:=]\s*(?:token|apikey)\s+(?P<v>[^\s\"',;]{8,})", None),
     # JSON that was logged inside another string has escaped quotes.
     ("secret", rf'(?i){KEYS}\\"\s*:\s*\\"(?P<v>(?:(?!\\").){{3,}})\\"', None),

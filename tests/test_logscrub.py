@@ -179,5 +179,18 @@ class NotSecrets(unittest.TestCase):
         self.assertNotIn("nonesuch1", scrub("password=nonesuch1"))
         self.assertNotIn("dXNlcjpwYXNz", scrub("Basic dXNlcjpwYXNz"))
 
+class MoreTokens(unittest.TestCase):
+    def test_webhook_addresses_and_newer_token_formats(self):
+        for secret, text in [
+            ("T0AAAA/B0BBBB/" + "x" * 24, "POST https://hooks.slack.com/services/{}"),
+            ("y" * 68, "https://discord.com/api/webhooks/123456/{}"),
+            ("glpat-" + "a1" * 10, "clone with {}"),
+            ("whsec_" + "a1" * 16, "signing {}"),
+            ("hf_" + "a1" * 17, "model hub {}"),
+        ]:
+            out = scrub(text.format(secret))
+            self.assertIn("<token_1>", out, text)
+            self.assertNotIn(secret, out)
+
 if __name__ == "__main__":
     unittest.main()
