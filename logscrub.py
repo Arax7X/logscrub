@@ -225,22 +225,26 @@ def main(argv=None):
         scrubber = Scrubber(args.keep, args.also, args.keep_private_ips)
     except re.error as error:
         parser.error(f"--also is not a valid pattern: {error}")
+    try:
+        # Listed before the output is created, so a run never reads what it writes.
+        names = _expand(args.files or ["-"])
+    except ValueError as error:
+        print(f"logscrub: {error}", file=sys.stderr)
+        return 2
     out = None if args.check else sys.stdout.buffer
     if args.output and not args.check:
         # Opening the output would empty an input of the same name.
         if any(f != "-" and Path(f).resolve() == Path(args.output).resolve() for f in args.files):
             parser.error("--output must not be one of the input files")
+        # An earlier result inside one of the folders is not an input either.
+        target = Path(args.output).resolve()
+        names = [n for n in names if n == "-" or Path(n).resolve() != target]
         try:
             out = open(args.output, "wb")
         except OSError as error:
             print(f"logscrub: {error}", file=sys.stderr)
             return 2
     status = 0
-    try:
-        names = _expand(args.files or ["-"])
-    except ValueError as error:
-        print(f"logscrub: {error}", file=sys.stderr)
-        return 2
     for name in names:
         label = "stdin" if name == "-" else name
         scrubber.in_key = False

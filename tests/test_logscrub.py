@@ -145,5 +145,16 @@ class BadOutput(unittest.TestCase):
             self.assertEqual(logscrub.main(["-o", folder, "-"]), 2)
 
 
+class OutputInsideFolder(unittest.TestCase):
+    def test_the_output_is_not_read_back_as_input(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "a.log").write_text("mail a@b.com\n" * 2000)
+            out = Path(folder, "clean.log")
+            out.write_text("old result\n")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main([folder, "-o", str(out)]), 0)
+            self.assertEqual(out.read_text(), "mail <email_1>\n" * 2000)
+
+
 if __name__ == "__main__":
     unittest.main()
