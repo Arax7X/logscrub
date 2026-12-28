@@ -156,5 +156,10 @@ class OutputInsideFolder(unittest.TestCase):
             self.assertEqual(out.read_text(), "mail <email_1>\n" * 2000)
 
 
+class UrlPasswords(unittest.TestCase):
+    def test_an_at_sign_in_the_password_is_removed_whole(self):
+        self.assertEqual(scrub("postgres://admin:p@ssw0rd@db:5432/x"),
+                         "postgres://admin:<secret_1>@db:5432/x")
+
 if __name__ == "__main__":
     unittest.main()
