@@ -36,6 +36,12 @@ IBAN_COUNTRIES = frozenset(
     "NL NO PL PT RO SE SI SK SM VA".split())
 
 
+# Stand-ins that follow "password" or "token" in a log without being one.
+PLACEHOLDER = re.compile(
+    r"(?i:none|null|nil|undefined|required|expired|missing|invalid|empty)[.:)\]]*"
+    r"|\*{3,}|%s|%\(\w+\)s|\$\{[^}]*\}?|\$[A-Z_][A-Z0-9_]*|\{\{?\s*[\w.]*\s*\}{0,2}")
+
+
 def _ip(text: str) -> bool:
     try:
         ipaddress.ip_address(text)
@@ -50,7 +56,9 @@ KEYS = (r"(?:password|passwd|pwd|secret(?:[_-](?:access[_-])?key)?"
 
 # (kind, pattern, extra test). A group called "v" limits what gets replaced.
 RULES = [
-    ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/=-]{8,})", None),
+    ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/=-]{8,})",
+     # "basic authentication" is a phrase, not a credential.
+     lambda t: not (t.rstrip(".").isalpha() and (t.islower() or t.istitle()))),
     ("token", r"\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*", None),
     ("token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}"
               r"|sk-[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
@@ -146,7 +154,7 @@ class Scrubber:
             def replace(match, kind=kind, test=test):
                 whole = match.group(0)
                 value = match.groupdict().get("v") or whole
-                if value.startswith("<"):
+                if value.startswith("<") or (kind == "secret" and PLACEHOLDER.fullmatch(value)):
                     return whole
                 if test and not test(value):
                     # A word in capitals after an IBAN ("... 00 BIC") looks like one more group.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Status words and placeholders (`token: expired`, `secret=None`, `${SECRET}`, `basic authentication`) are no longer reported as secrets.
 - An IBAN followed by a word in capitals, such as `BIC` or `EUR`, is no longer missed.
 - A password with `@` in a connection URL is removed whole, not only up to the first `@`.
 - Writing the output inside a folder you are cleaning no longer makes it read its own result, which never ended.

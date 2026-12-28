@@ -166,5 +166,18 @@ class IbanFollowedByAWord(unittest.TestCase):
         for after in ("BIC ABNANL2A", "EUR", "OK"):
             self.assertEqual(scrub(f"to NL91 ABNA 0417 1643 00 {after}"), f"to <iban_1> {after}")
 
+class NotSecrets(unittest.TestCase):
+    def test_placeholders_and_status_words_stay(self):
+        for text in ["token: expired, refreshing", "password: required.", "secret=None token=null",
+                     "password=**** api_key=undefined", "password=%s secret=${SECRET}",
+                     "token={{ token }} pwd=$DB_PASSWORD", "basic authentication enabled",
+                     "Basic Authentication is on"]:
+            self.assertEqual(scrub(text), text)
+
+    def test_real_values_beside_them_still_go(self):
+        self.assertNotIn("ecret99", scrub("password=$ecret99"))
+        self.assertNotIn("nonesuch1", scrub("password=nonesuch1"))
+        self.assertNotIn("dXNlcjpwYXNz", scrub("Basic dXNlcjpwYXNz"))
+
 if __name__ == "__main__":
     unittest.main()
