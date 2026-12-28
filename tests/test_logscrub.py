@@ -161,5 +161,10 @@ class UrlPasswords(unittest.TestCase):
         self.assertEqual(scrub("postgres://admin:p@ssw0rd@db:5432/x"),
                          "postgres://admin:<secret_1>@db:5432/x")
 
+class IbanFollowedByAWord(unittest.TestCase):
+    def test_capitals_after_an_iban_do_not_hide_it(self):
+        for after in ("BIC ABNANL2A", "EUR", "OK"):
+            self.assertEqual(scrub(f"to NL91 ABNA 0417 1643 00 {after}"), f"to <iban_1> {after}")
+
 if __name__ == "__main__":
     unittest.main()

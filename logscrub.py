@@ -146,8 +146,14 @@ class Scrubber:
             def replace(match, kind=kind, test=test):
                 whole = match.group(0)
                 value = match.groupdict().get("v") or whole
-                if value.startswith("<") or (test and not test(value)):
+                if value.startswith("<"):
                     return whole
+                if test and not test(value):
+                    # A word in capitals after an IBAN ("... 00 BIC") looks like one more group.
+                    while kind == "iban" and " " in value and not test(value):
+                        value = value.rsplit(" ", 1)[0]
+                    if not test(value):
+                        return whole
                 if kind == "ip" and self.keep_private and ipaddress.ip_address(value).is_private:
                     return whole
                 start = match.start("v") - match.start() if "v" in match.groupdict() else 0
