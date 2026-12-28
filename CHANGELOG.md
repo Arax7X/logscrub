@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An output file that cannot be written is reported instead of crashing.
 - `--list-kinds` shows what is removed.
 - `--also REGEX` removes your own kinds of value, such as customer numbers.
 

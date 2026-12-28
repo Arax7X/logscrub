@@ -230,7 +230,11 @@ def main(argv=None):
         # Opening the output would empty an input of the same name.
         if any(f != "-" and Path(f).resolve() == Path(args.output).resolve() for f in args.files):
             parser.error("--output must not be one of the input files")
-        out = open(args.output, "wb")
+        try:
+            out = open(args.output, "wb")
+        except OSError as error:
+            print(f"logscrub: {error}", file=sys.stderr)
+            return 2
     status = 0
     try:
         names = _expand(args.files or ["-"])

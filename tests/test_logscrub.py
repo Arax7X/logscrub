@@ -138,6 +138,12 @@ class ListKinds(unittest.TestCase):
             self.assertEqual(logscrub.main(["--list-kinds"]), 0)
         self.assertIn("key", out.getvalue().split())
 
+class BadOutput(unittest.TestCase):
+    def test_folder_as_output(self):
+        import contextlib, io, tempfile, logscrub
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(logscrub.main(["-o", folder, "-"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
