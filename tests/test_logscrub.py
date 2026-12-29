@@ -219,5 +219,15 @@ class ConnectionString(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), after)
 
 
+class MorePasswords(unittest.TestCase):
+    def test_mysql_and_pass_names(self):
+        for before in ("mysql -u root -pFakePass123 shop", "mysqldump -h db -pFakePass123 shop",
+                       "DB_PASS=FakePass123", "smtp_pass: 'FakePass123'", "passphrase=FakePass123"):
+            self.assertNotIn("FakePass", logscrub.Scrubber().line(before), before)
+        for before in ("mysql -h db -P 3306 --protocol=tcp", "mysqld -port3306",
+                       "first_pass: done", "compass=north"):
+            self.assertEqual(logscrub.Scrubber().line(before), before)
+
+
 if __name__ == "__main__":
     unittest.main()

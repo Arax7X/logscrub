@@ -80,6 +80,11 @@ RULES = [
     # user:password given to curl; numbers alone are a user and group id.
     ("secret", r"(?<!\S)(?:-u|--user)\s+[\"']?[^\s:\"']+:(?P<v>[^\s\"'<>]{3,})",
      lambda t: not t.isdigit()),
+    # mysql takes the password glued to -p.
+    ("secret", r"\b(?:mysql|mysqldump|mysqladmin|mariadb)(?![\w-])[^|;&\n]{0,200}?\s-p"
+               r"(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
+    ("secret", r"(?i)(?:passphrase|(?:db|smtp|mail|redis|mysql|ftp)_pass)[\"']?\s*[=:]\s*"
+               r"(?P<q>[\"']?)(?P<v>[^\s\"'&,;<>]{3,})(?P=q)", None),
     ("secret", r"\bredis-cli\b.{0,200}?\s-a\s+[\"']?(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
     # In a database connection string a password runs to the next ";", spaces included.
     ("secret", r"(?i)\b(?:server|data source|user id|uid|database|initial catalog)=[^\n]{0,300}?;"
