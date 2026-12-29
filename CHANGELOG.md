@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A password with spaces in a database connection string is removed whole, not only the first word.
 - Azure storage keys and the signature in shared or presigned links are removed.
 - Slack and Discord webhook addresses and GitLab, Hugging Face and webhook signing keys are removed.
 - Status words and placeholders (`token: expired`, `secret=None`, `${SECRET}`, `basic authentication`) are no longer reported as secrets.

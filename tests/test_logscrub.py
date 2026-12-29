@@ -207,5 +207,17 @@ class CloudKeys(unittest.TestCase):
                          "?sig=short&design=abcdefghijklmnopqrs")
 
 
+class ConnectionString(unittest.TestCase):
+    def test_password_with_spaces(self):
+        for before, after in [
+                ("Server=db;User Id=sa;Pwd=fake pass words;Timeout=5",
+                 "Server=db;User Id=sa;Pwd=<secret_1>;Timeout=5"),
+                ("Data Source=db;Password=fake pass words\n",
+                 "Data Source=db;Password=<secret_1>\n"),
+                ("Server=db;Password=fakepass; retrying now",
+                 "Server=db;Password=<secret_1>; retrying now")]:
+            self.assertEqual(logscrub.Scrubber().line(before), after)
+
+
 if __name__ == "__main__":
     unittest.main()

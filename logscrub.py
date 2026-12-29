@@ -81,6 +81,10 @@ RULES = [
     ("secret", r"(?<!\S)(?:-u|--user)\s+[\"']?[^\s:\"']+:(?P<v>[^\s\"'<>]{3,})",
      lambda t: not t.isdigit()),
     ("secret", r"\bredis-cli\b.{0,200}?\s-a\s+[\"']?(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
+    # In a database connection string a password runs to the next ";", spaces included.
+    ("secret", r"(?i)\b(?:server|data source|user id|uid|database|initial catalog)=[^\n]{0,300}?;"
+               r"[ \t]*(?:password|pwd)=(?P<v>[^;\"'{<\s][^;\"'<\r\n]{2,}?)(?=;|[\"']|[ \t\r]*$)",
+     None),
     # Connection strings put a value with ; in braces.
     ("secret", rf"(?i){KEYS}\s*=\s*\{{(?P<v>[^}}]{{3,}})\}}", None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
