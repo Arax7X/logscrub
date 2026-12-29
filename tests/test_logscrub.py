@@ -192,5 +192,20 @@ class MoreTokens(unittest.TestCase):
             self.assertIn("<token_1>", out, text)
             self.assertNotIn(secret, out)
 
+
+class CloudKeys(unittest.TestCase):
+    def test_storage_keys_and_link_signatures(self):
+        fake = "Fake" * 10
+        for before in (f"AccountName=demo;AccountKey={fake}==;x=1",
+                       f"GET https://demo.example/f?sv=2024&sig={fake}%3D&se=2026",
+                       f"GET /k?X-Amz-Date=1&X-Amz-Signature={'0a' * 32}"):
+            after = logscrub.Scrubber().line(before)
+            self.assertNotIn("Fake", after)
+            self.assertNotIn("0a0a", after)
+            self.assertIn("<secret_1>", after)
+        self.assertEqual(logscrub.Scrubber().line("?sig=short&design=abcdefghijklmnopqrs"),
+                         "?sig=short&design=abcdefghijklmnopqrs")
+
+
 if __name__ == "__main__":
     unittest.main()
