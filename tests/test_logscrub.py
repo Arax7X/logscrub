@@ -229,5 +229,14 @@ class MorePasswords(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), before)
 
 
+class EscapedQuote(unittest.TestCase):
+    def test_the_rest_of_the_password_does_not_stay(self):
+        self.assertEqual(logscrub.Scrubber().line(r'{"password": "Fake\"Pass99", "x": 1}'),
+                         '{"password": "<secret_1>", "x": 1}')
+        # A value that simply ends in a backslash is still found.
+        self.assertEqual(logscrub.Scrubber().line("password='C:\\dir\\' next"),
+                         "password='<secret_1>' next")
+
+
 if __name__ == "__main__":
     unittest.main()

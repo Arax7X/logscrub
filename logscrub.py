@@ -93,7 +93,8 @@ RULES = [
     # Connection strings put a value with ; in braces.
     ("secret", rf"(?i){KEYS}\s*=\s*\{{(?P<v>[^}}]{{3,}})\}}", None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
-    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<q>[\"'])(?P<v>(?:(?!(?P=q)).){{3,}})(?P=q)", None),
+    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<q>[\"'])"
+               r"(?P<v>(?:\\.|(?!(?P=q))[^\\\n]){3,}(?:\\(?=(?P=q)))?)(?P=q)", None),
     ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/\"'<>]+)@", None),

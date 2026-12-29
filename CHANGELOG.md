@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A quoted password holding an escaped quote is removed whole.
 - Passwords in `mysql -p...` commands and in `passphrase=`, `DB_PASS=` or `SMTP_PASS=` are removed.
 - A password with spaces in a database connection string is removed whole, not only the first word.
 - Azure storage keys and the signature in shared or presigned links are removed.
