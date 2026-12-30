@@ -121,6 +121,9 @@ RULES = [
      lambda t: t[:2].upper() in IBAN_COUNTRIES and _iban(t)),
     ("card", r"(?<![\w.-])\d(?:[ -]?\d){12,18}(?![\w-])", _card),
     ("mac", r"(?<![\w:-])[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![\w:-])", None),
+    # Only numbers written with a country code; others look like any long number.
+    ("phone", r"(?<![\w+.:-])\+[1-9]\d{0,2}(?:[ .-]?(?:\(\d{1,4}\)|\d{1,12})){1,5}(?![\w-])",
+     lambda t: 9 <= sum(c.isdigit() for c in t) <= 15),
     ("ip", r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)", _ip),
     ("ip", r"(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])",
      lambda t: len(t) > 6 and _ip(t)),
