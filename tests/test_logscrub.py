@@ -272,5 +272,14 @@ class PasswordAfterP(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), before)
 
 
+class MailAndChatKeys(unittest.TestCase):
+    def test_sendgrid_pypi_and_telegram(self):
+        for secret, text in [
+                ("SG." + "a" * 22 + "." + "b" * 43, "key {} rejected"),
+                ("pypi-AgE" + "c" * 60, "uploading with {}"),
+                ("123456789:" + "d" * 35, "POST https://api.telegram.org/bot{}/sendMessage")]:
+            self.assertEqual(logscrub.Scrubber().line(text.format(secret)), text.format("<token_1>"))
+
+
 if __name__ == "__main__":
     unittest.main()
