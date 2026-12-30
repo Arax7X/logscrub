@@ -260,5 +260,17 @@ class AlreadyMasked(unittest.TestCase):
         self.assertNotIn("hidden99", logscrub.Scrubber().line("password=hidden99"))
 
 
+class PasswordAfterP(unittest.TestCase):
+    def test_sshpass_and_registry_logins(self):
+        for before in ("sshpass -p 'FakePass99' ssh host", "sshpass -pFakePass99 scp a b:",
+                       "+ docker login -u bot -p FakePass99 registry.invalid",
+                       "podman login -p FakePass99 quay.invalid",
+                       "helm registry login r.invalid -u bot -p FakePass99"):
+            self.assertNotIn("FakePass99", logscrub.Scrubber().line(before), before)
+        for before in ("docker run -p 8080:80 nginx", "docker login --password-stdin -u bot",
+                       "sshpass -e ssh -p 2222 host"):
+            self.assertEqual(logscrub.Scrubber().line(before), before)
+
+
 if __name__ == "__main__":
     unittest.main()

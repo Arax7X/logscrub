@@ -90,6 +90,9 @@ RULES = [
                r"(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
     ("secret", rf"(?i)(?:passphrase|(?:db|smtp|mail|redis|mysql|ftp)_pass)[\"']?\s*{IS}\s*"
                r"(?P<q>[\"']?)(?P<v>[^\s\"'&,;<>]{3,})(?P=q)", None),
+    # sshpass and the docker login family take the password after -p.
+    ("secret", r"\b(?:sshpass(?:\s+-v)?(?=\s+-p)|(?:docker|podman|helm registry) login(?![\w-]))[^|;&\n]{0,200}?(?<=\s)-p"
+               r"\s*(?P<q>[\"']?)(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})(?P=q)", None),
     ("secret", r"\bredis-cli\b.{0,200}?\s-a\s+[\"']?(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
     # In a database connection string a password runs to the next ";", spaces included.
     ("secret", r"(?i)\b(?:server|data source|user id|uid|database|initial catalog)=[^\n]{0,300}?;"

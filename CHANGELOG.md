@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Passwords given with `-p` to `sshpass` and to `docker login`, `podman login` or `helm registry login` are removed.
 - Values already masked, such as `[FILTERED]`, `[REDACTED]` or `XXXX`, are no longer reported as secrets.
 - Passwords and keys written as `"password"=>"..."`, as Ruby on Rails and PHP log them, are removed.
 - A quoted password holding an escaped quote is removed whole.
