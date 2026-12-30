@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A password holding `;` and written without quotes is removed whole.
 - Passwords written with `:=`, as in Go code and Pascal, are removed.
 - SendGrid and PyPI keys and Telegram bot addresses are removed.
 - Passwords given with `-p` to `sshpass` and to `docker login`, `podman login` or `helm registry login` are removed.

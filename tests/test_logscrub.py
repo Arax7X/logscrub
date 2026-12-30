@@ -289,5 +289,16 @@ class GoAssignment(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), after)
 
 
+class SemicolonInPassword(unittest.TestCase):
+    def test_the_part_after_a_semicolon_goes_too(self):
+        for before, after in [("password=ab;cd99", "password=<secret_1>"),
+                              ("password=abcd;ef;gh failed", "password=<secret_1> failed"),
+                              ("password=abc123;user=bob", "password=<secret_1>;user=bob"),
+                              ("password=abc123; retrying", "password=<secret_1>; retrying"),
+                              ("password=abc123;User Id=bob", "password=<secret_1>;User Id=bob"),
+                              ("token=abc123;HttpOnly;Path=/", "token=<secret_1>;HttpOnly;Path=/")]:
+            self.assertEqual(logscrub.Scrubber().line(before), after)
+
+
 if __name__ == "__main__":
     unittest.main()

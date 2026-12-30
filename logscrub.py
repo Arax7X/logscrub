@@ -106,7 +106,10 @@ RULES = [
     # A quoted value can hold spaces, so it is tried before the unquoted form.
     ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<q>[\"'])"
                r"(?P<v>(?:\\.|(?!(?P=q))[^\\\n]){3,}(?:\\(?=(?P=q)))?)(?P=q)", None),
-    ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
+    # An unquoted value may hold ";". What follows is kept only when it is a new "name=" setting
+    # or a cookie attribute.
+    ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<v>(?!;)(?:[^\s\"'&,;<>]"
+               r"|;(?!(?:HttpOnly|Secure)\b|[\w .\[\]-]{0,40}[=:])(?=[^\s\"'&,;<>])){3,})", None),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/\"'<>]+)@", None),
     ("email", r"(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
