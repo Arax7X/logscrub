@@ -58,6 +58,11 @@ python -m unittest discover -s tests
 
 `--also REGEX` also removes whatever the pattern matches, for example `--also "CUST-\d+"`. It can be repeated. This is on the main branch and not yet in a release.
 
+## Values that may stay
+
+`--allow REGEX` leaves in a value when the whole of it matches, for example
+`--allow ".*@example\.com" --allow "127\.0\.0\.1"`. It can be repeated.
+
 ## Network addresses and output
 
 ```sh

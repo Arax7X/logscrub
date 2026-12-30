@@ -135,10 +135,11 @@ KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 class Scrubber:
     """Replaces each value with a label, the same label every time it appears."""
 
-    def __init__(self, skip=(), also=(), keep_private=False):
+    def __init__(self, skip=(), also=(), keep_private=False, allow=()):
         self.keep_private = keep_private
         self.skip = set(skip)
         self.also = [re.compile(pattern) for pattern in also]
+        self.allow = [re.compile(pattern) for pattern in allow]
         self.seen = {}
         self.counts = Counter()
         self.in_key = False
@@ -150,6 +151,9 @@ class Scrubber:
             self.seen[key] = f"<{kind}_{number}>"
         self.counts[kind] += 1
         return self.seen[key]
+
+    def _allowed(self, value: str) -> bool:
+        return any(pattern.fullmatch(value) for pattern in self.allow)
 
     def _keys(self, text: str) -> str:
         """Replace private key blocks, which usually run over many lines."""
@@ -191,11 +195,13 @@ class Scrubber:
                 value = match.groupdict().get("v") or whole
                 if value.startswith("<") or (kind == "secret" and PLACEHOLDER.fullmatch(value)):
                     return whole
+                if self._allowed(value):
+                    return whole
                 if test and not test(value):
                     # A word in capitals after an IBAN ("... 00 BIC") looks like one more group.
                     while kind == "iban" and " " in value and not test(value):
                         value = value.rsplit(" ", 1)[0]
-                    if not test(value):
+                    if not test(value) or self._allowed(value):
                         return whole
                 if kind == "ip" and self.keep_private and ipaddress.ip_address(value).is_private:
                     return whole
@@ -205,7 +211,8 @@ class Scrubber:
             text = pattern.sub(replace, text)
         for pattern in self.also:
             text = pattern.sub(
-                lambda m: self._label("custom", m.group(0)) if m.group(0) else "", text)
+                lambda m: m.group(0) if not m.group(0) or self._allowed(m.group(0))
+                else self._label("custom", m.group(0)), text)
         return text
 
 
@@ -256,6 +263,8 @@ def main(argv=None):
                         choices=sorted({k for k, _, _ in RULES} | {"key"}), help="leave this kind in")
     parser.add_argument("--also", action="append", default=[], metavar="REGEX",
                         help="also remove text matching this, such as customer numbers")
+    parser.add_argument("--allow", action="append", default=[], metavar="REGEX",
+                        help="leave in a value the whole of which matches this, such as a public address")
     parser.add_argument("--keep-private-ips", action="store_true",
                         help="leave addresses such as 10.x and 192.168.x in")
     parser.add_argument("-o", "--output", help="write the cleaned log here")
@@ -271,9 +280,9 @@ def main(argv=None):
     if args.github and not args.check:
         parser.error("--github needs --check")
     try:
-        scrubber = Scrubber(args.keep, args.also, args.keep_private_ips)
+        scrubber = Scrubber(args.keep, args.also, args.keep_private_ips, args.allow)
     except re.error as error:
-        parser.error(f"--also is not a valid pattern: {error}")
+        parser.error(f"--also or --allow is not a valid pattern: {error}")
     try:
         # Listed before the output is created, so a run never reads what it writes.
         names = _expand(args.files or ["-"])

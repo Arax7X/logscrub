@@ -314,5 +314,22 @@ class SqlStatements(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(text), text)
 
 
+class Allow(unittest.TestCase):
+    def test_allowed_values_stay(self):
+        s = logscrub.Scrubber(allow=[r".*@example\.com", r"127\.0\.0\.1"])
+        self.assertEqual(s.line("help@example.com bob@corp.io 127.0.0.1 10.0.0.1"),
+                         "help@example.com <email_1> 127.0.0.1 <ip_1>")
+        self.assertEqual(s.counts, {"email": 1, "ip": 1})
+        # Part of a value is not enough.
+        self.assertEqual(logscrub.Scrubber(allow=["bob"]).line("bob@corp.io"), "<email_1>")
+
+    def test_allow_on_the_command_line(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "a.log"
+            log.write_text("from help@example.com\n")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["--check", "--allow", r".*@example\.com", str(log)]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
