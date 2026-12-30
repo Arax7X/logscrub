@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Passwords in SQL statements such as `CREATE USER ... PASSWORD` or `IDENTIFIED BY` are removed.
 - A password holding `;` and written without quotes is removed whole.
 - Passwords written with `:=`, as in Go code and Pascal, are removed.
 - SendGrid and PyPI keys and Telegram bot addresses are removed.

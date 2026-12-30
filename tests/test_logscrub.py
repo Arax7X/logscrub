@@ -300,5 +300,19 @@ class SemicolonInPassword(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), after)
 
 
+class SqlStatements(unittest.TestCase):
+    def test_passwords_in_create_and_alter_user(self):
+        for before, after in [
+                ("CREATE USER bob WITH PASSWORD 'FakePass99';", "CREATE USER bob WITH PASSWORD '<secret_1>';"),
+                ("ALTER ROLE bob ENCRYPTED PASSWORD 'Fake''s pass'", "ALTER ROLE bob ENCRYPTED PASSWORD '<secret_1>'"),
+                ("create user 'bob'@'%' identified by 'FakePass99'", "create user 'bob'@'%' identified by '<secret_1>'"),
+                ("ALTER USER bob IDENTIFIED WITH mysql_native_password BY 'FakePass99'",
+                 "ALTER USER bob IDENTIFIED WITH mysql_native_password BY '<secret_1>'")]:
+            self.assertEqual(logscrub.Scrubber().line(before), after)
+        for text in ("request identified by 'abc-123' took 3ms", "reset password 'link' sent",
+                     "CREATE USER bob IDENTIFIED BY '<hidden>'"):
+            self.assertEqual(logscrub.Scrubber().line(text), text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -103,6 +103,9 @@ RULES = [
      None),
     # Connection strings put a value with ; in braces.
     ("secret", rf"(?i){KEYS}\s*=\s*\{{(?P<v>[^}}]{{3,}})\}}", None),
+    # SQL in a database log: PASSWORD 'x' and IDENTIFIED BY 'x', with no "=" between.
+    ("secret", r"(?i)\b(?:(?:user|role|grant)\b[^\n;]{0,200}?\bidentified\s+(?:with\s+['\"]?\w+['\"]?\s+)?(?:by|as)(?:\s+password)?"
+               r"|(?:with|encrypted|unencrypted)\s+password)\s+'(?P<v>(?:''|\\.|[^'\\\n]){3,})'", None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
     ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<q>[\"'])"
                r"(?P<v>(?:\\.|(?!(?P=q))[^\\\n]){3,}(?:\\(?=(?P=q)))?)(?P=q)", None),
