@@ -281,5 +281,13 @@ class MailAndChatKeys(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(text.format(secret)), text.format("<token_1>"))
 
 
+class GoAssignment(unittest.TestCase):
+    def test_colon_equals(self):
+        for before, after in [('password := "FakePass99"', 'password := "<secret_1>"'),
+                              ("apiKey:=FakePass99", "apiKey:=<secret_1>"),
+                              ("smtp_pass := FakePass99", "smtp_pass := <secret_1>")]:
+            self.assertEqual(logscrub.Scrubber().line(before), after)
+
+
 if __name__ == "__main__":
     unittest.main()

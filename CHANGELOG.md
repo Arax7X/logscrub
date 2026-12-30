@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Passwords written with `:=`, as in Go code and Pascal, are removed.
 - SendGrid and PyPI keys and Telegram bot addresses are removed.
 - Passwords given with `-p` to `sshpass` and to `docker login`, `podman login` or `helm registry login` are removed.
 - Values already masked, such as `[FILTERED]`, `[REDACTED]` or `XXXX`, are no longer reported as secrets.

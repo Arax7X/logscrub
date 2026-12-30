@@ -56,8 +56,8 @@ def _ip(text: str) -> bool:
 KEYS = (r"(?:password|passwd|pwd|secret(?:[_-](?:access[_-])?key)?"
         r"|api[_-]?key|access[_-]?key|token)")
 
-# "=", ":" and also the "=>" of Ruby and PHP hashes.
-IS = r"(?:=>|[=:])"
+# "=", ":", the ":=" of Go and Pascal, and the "=>" of Ruby and PHP hashes.
+IS = r"(?:=>|:=|[=:])"
 
 # (kind, pattern, extra test). A group called "v" limits what gets replaced.
 RULES = [
