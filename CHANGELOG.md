@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Values already masked, such as `[FILTERED]`, `[REDACTED]` or `XXXX`, are no longer reported as secrets.
 - Passwords and keys written as `"password"=>"..."`, as Ruby on Rails and PHP log them, are removed.
 - A quoted password holding an escaped quote is removed whole.
 - Passwords in `mysql -p...` commands and in `passphrase=`, `DB_PASS=` or `SMTP_PASS=` are removed.

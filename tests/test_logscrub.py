@@ -249,5 +249,16 @@ class HashSyntax(unittest.TestCase):
             self.assertEqual(logscrub.Scrubber().line(before), after)
 
 
+class AlreadyMasked(unittest.TestCase):
+    def test_masked_values_are_not_reported(self):
+        for text in ('{"password"=>"[FILTERED]"}', "token: [REDACTED]", '"password": "(hidden)"',
+                     "api_key=XXXXXXXXXXXX", "secret=redacted.", "Password=<removed>"):
+            s = logscrub.Scrubber()
+            self.assertEqual(s.line(text), text)
+            self.assertFalse(s.counts)
+        # A real value that only starts like one is still removed.
+        self.assertNotIn("hidden99", logscrub.Scrubber().line("password=hidden99"))
+
+
 if __name__ == "__main__":
     unittest.main()
