@@ -54,6 +54,9 @@ def _ip(text: str) -> bool:
 KEYS = (r"(?:password|passwd|pwd|secret(?:[_-](?:access[_-])?key)?"
         r"|api[_-]?key|access[_-]?key|token)")
 
+# "=", ":" and also the "=>" of Ruby and PHP hashes.
+IS = r"(?:=>|[=:])"
+
 # (kind, pattern, extra test). A group called "v" limits what gets replaced.
 RULES = [
     ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/=-]{8,})",
@@ -83,7 +86,7 @@ RULES = [
     # mysql takes the password glued to -p.
     ("secret", r"\b(?:mysql|mysqldump|mysqladmin|mariadb)(?![\w-])[^|;&\n]{0,200}?\s-p"
                r"(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
-    ("secret", r"(?i)(?:passphrase|(?:db|smtp|mail|redis|mysql|ftp)_pass)[\"']?\s*[=:]\s*"
+    ("secret", rf"(?i)(?:passphrase|(?:db|smtp|mail|redis|mysql|ftp)_pass)[\"']?\s*{IS}\s*"
                r"(?P<q>[\"']?)(?P<v>[^\s\"'&,;<>]{3,})(?P=q)", None),
     ("secret", r"\bredis-cli\b.{0,200}?\s-a\s+[\"']?(?P<v>[^\s\"'<>-][^\s\"'<>]{2,})", None),
     # In a database connection string a password runs to the next ";", spaces included.
@@ -93,9 +96,9 @@ RULES = [
     # Connection strings put a value with ; in braces.
     ("secret", rf"(?i){KEYS}\s*=\s*\{{(?P<v>[^}}]{{3,}})\}}", None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
-    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<q>[\"'])"
+    ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<q>[\"'])"
                r"(?P<v>(?:\\.|(?!(?P=q))[^\\\n]){3,}(?:\\(?=(?P=q)))?)(?P=q)", None),
-    ("secret", rf"(?i){KEYS}[\"']?\s*[=:]\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
+    ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<v>[^\s\"'&,;<>]{{3,}})", None),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/\"'<>]+)@", None),
     ("email", r"(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),

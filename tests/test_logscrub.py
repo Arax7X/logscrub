@@ -238,5 +238,16 @@ class EscapedQuote(unittest.TestCase):
                          "password='<secret_1>' next")
 
 
+class HashSyntax(unittest.TestCase):
+    def test_ruby_and_php_hashes(self):
+        for before, after in [
+                ('{"password"=>"Fake pass99", "id"=>"7"}', '{"password"=>"<secret_1>", "id"=>"7"}'),
+                ("['api_key' => 'FakeKey99']", "['api_key' => '<secret_1>']"),
+                ("{:password=>\"FakePass99\"}", "{:password=>\"<secret_1>\"}"),
+                ("password => FakePass99", "password => <secret_1>"),
+                ('"smtp_pass"=>"FakePass99"', '"smtp_pass"=>"<secret_1>"')]:
+            self.assertEqual(logscrub.Scrubber().line(before), after)
+
+
 if __name__ == "__main__":
     unittest.main()
