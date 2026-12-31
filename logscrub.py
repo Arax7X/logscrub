@@ -139,6 +139,11 @@ KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 
 
+def start_of_value(match) -> int:
+    """How far into the match the part to replace begins."""
+    return match.start("v") - match.start() if "v" in match.groupdict() else 0
+
+
 class Scrubber:
     """Replaces each value with a label, the same label every time it appears."""
 
@@ -202,6 +207,11 @@ class Scrubber:
                 value = match.groupdict().get("v") or whole
                 if value.startswith("<") or (kind == "secret" and PLACEHOLDER.fullmatch(value)):
                     return whole
+                # PWD=/home/alice in sudo lines and environment dumps is the working directory.
+                if (kind == "secret" and value.startswith("/") and re.search(
+                        r"(?<![A-Za-z_])(?:OLD)?PWD=\Z",
+                        match.string[max(0, match.start() - 4):match.start() + start_of_value(match)])):
+                    return whole
                 if self._allowed(value):
                     return whole
                 if test and not test(value):
@@ -212,7 +222,7 @@ class Scrubber:
                         return whole
                 if kind == "ip" and self.keep_private and ipaddress.ip_address(value).is_private:
                     return whole
-                start = match.start("v") - match.start() if "v" in match.groupdict() else 0
+                start = start_of_value(match)
                 return whole[:start] + self._label(kind, value) + whole[start + len(value):]
 
             text = pattern.sub(replace, text)

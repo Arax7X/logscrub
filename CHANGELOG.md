@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `PWD=/home/...` in sudo lines and environment dumps is no longer treated as a password.
 - Numbers such as `+3.14159265` are no longer taken for phone numbers.
 - Rotated `.gz` logs are read directly.
 - Shopify and DigitalOcean access tokens are masked.
