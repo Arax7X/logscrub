@@ -72,6 +72,11 @@ RULES = [
               r"|npm_[A-Za-z0-9]{36}|[sr]k_(?:live|test)_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{24,}"
               r"|glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}"
               r"|shp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}|do[opr]_v1_[a-f0-9]{64})", None),
+    ("token", r"\bya29\.[A-Za-z0-9_-]{30,}", None),
+    ("token", r"\bGOCSPX-[A-Za-z0-9_-]{28}", None),
+    ("token", r"\bdapi[a-f0-9]{32}\b", None),
+    ("token", r"\bpul-[a-f0-9]{40}\b", None),
+    ("token", r"\bdp\.pt\.[A-Za-z0-9]{43}\b", None),
     ("token", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b", None),
     ("token", r"\bhv[sb]\.[A-Za-z0-9_-]{24,}", None),
     ("token", r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b", None),

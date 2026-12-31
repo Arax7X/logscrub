@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Google OAuth, Databricks, Pulumi and Doppler credentials are found.
 - Postman API keys are masked.
 - Linear API keys are masked.
 - age secret keys are masked.
