@@ -1,6 +1,8 @@
 """Remove personal data and tokens from logs before you share them."""
 
 import argparse
+import gzip
+import zlib
 import io
 import ipaddress
 import re
@@ -312,6 +314,10 @@ def main(argv=None):
         scrubber.in_key = False
         try:
             stream = sys.stdin.buffer if name == "-" else open(name, "rb")
+            # Rotated logs are usually gzipped.
+            if name != "-" and stream.peek(2)[:2] == b"\x1f\x8b":
+                stream.close()
+                stream = gzip.open(name, "rb")
             try:
                 for number, line in enumerate(lines(stream), 1):
                     before = Counter(scrubber.counts)
@@ -331,7 +337,7 @@ def main(argv=None):
             finally:
                 if name != "-":
                     stream.close()
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, EOFError, zlib.error) as error:
             print(f"logscrub: {label}: {error}", file=sys.stderr)
             if args.github:
                 print(f"::error file={_escape(label, True)},title=logscrub::"
