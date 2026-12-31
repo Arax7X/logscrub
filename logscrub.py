@@ -140,6 +140,10 @@ RULES = [
     ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<v>(?!;)(?:[^\s\"'&,;<>]"
                r"|;(?!(?:HttpOnly|Secure)\b|[\w .\[\]-]{0,40}[=:])(?=[^\s\"'&,;<>])){3,})", None),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
+    ("secret", r"(?i)\bsubscription-key[\"']?\s*[:=]\s*[\"']?(?P<v>[A-Za-z0-9]{16,})", None),
+    # Login cookies, only on a Cookie line: "auth=" elsewhere is usually a setting.
+    ("secret", r"(?i)\bcookie:[^\n]{0,300}?\b(?:auth|auth_token|remember(?:_me|_token)?)="
+               r"(?P<v>[^\s;,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/\"'<>]+)@", None),
     ("email", r"(?<![\w.+-])[\w.+-]+(?:'[\w.+-]+)*(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
     ("iban", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", _iban),
