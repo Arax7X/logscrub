@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Shopify and DigitalOcean access tokens are masked.
 - Phone numbers that start with a country code, such as `+44 7700 900123`, are masked as `<phone_1>`.
 - `--allow REGEX` leaves a value in, such as your public support address, so `--check` can pass.
 - Passwords in SQL statements such as `CREATE USER ... PASSWORD` or `IDENTIFIED BY` are removed.

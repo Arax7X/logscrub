@@ -68,7 +68,8 @@ RULES = [
     ("token", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}"
               r"|sk-[A-Za-z0-9_-]{32,}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}"
               r"|npm_[A-Za-z0-9]{36}|[sr]k_live_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{24,}"
-              r"|glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,})", None),
+              r"|glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}"
+              r"|shp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}|do[opr]_v1_[a-f0-9]{64})", None),
     # SendGrid and PyPI keys, and the bot key inside a Telegram address.
     ("token", r"\b(?:SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|pypi-AgE[A-Za-z0-9_-]{50,})", None),
     ("token", r"\bapi\.telegram\.org/(?:file/)?bot(?P<v>\d+:[A-Za-z0-9_-]{30,})", None),
