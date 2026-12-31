@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- HashiCorp Vault tokens are masked.
 - Grafana service account tokens are masked.
 - Stripe `sk_test_` and `rk_test_` keys are masked too.
 - `'Authorization': 'Token ...'`, as printed from a header dictionary, is masked.
