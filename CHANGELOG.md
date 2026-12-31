@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Linear API keys are masked.
 - age secret keys are masked.
 - HashiCorp Vault tokens are masked.
 - Grafana service account tokens are masked.
