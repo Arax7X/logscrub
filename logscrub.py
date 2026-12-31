@@ -78,7 +78,7 @@ RULES = [
     # A webhook address is itself the key: anyone who has it can post.
     ("token", r"\bhooks\.slack\.com/(?:services|workflows)/(?P<v>[A-Za-z0-9/_-]{20,})", None),
     ("token", r"\bdiscord(?:app)?\.com/api/webhooks/\d+/(?P<v>[A-Za-z0-9_-]{30,})", None),
-    ("token", r"(?i)authorization[\"']?\s*[:=]\s*(?:token|apikey)\s+(?P<v>[^\s\"',;]{8,})", None),
+    ("token", r"(?i)authorization[\"']?\s*[:=]\s*[\"']?(?:token|apikey)\s+(?P<v>[^\s\"',;]{8,})", None),
     # Azure storage keys, and the signature that makes a shared or presigned link work.
     ("secret", r"(?i)\bAccountKey=(?P<v>[A-Za-z0-9+/]{20,}={0,2})", None),
     ("secret", r"(?i)[?&](?:sig|signature|x-amz-signature|x-goog-signature)="

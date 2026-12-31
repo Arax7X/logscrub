@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `'Authorization': 'Token ...'`, as printed from a header dictionary, is masked.
 - Addresses such as `john.o'brien@example.com` are masked whole; before, `john.o'` stayed in the log.
 - Settings such as `has_password=true` are no longer reported or masked.
 - `PWD=/home/...` in sudo lines and environment dumps is no longer treated as a password.
