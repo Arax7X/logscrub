@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- age secret keys are masked.
 - HashiCorp Vault tokens are masked.
 - Grafana service account tokens are masked.
 - Stripe `sk_test_` and `rk_test_` keys are masked too.
