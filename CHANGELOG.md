@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stripe `sk_test_` and `rk_test_` keys are masked too.
 - `'Authorization': 'Token ...'`, as printed from a header dictionary, is masked.
 - Addresses such as `john.o'brien@example.com` are masked whole; before, `john.o'` stayed in the log.
 - Settings such as `has_password=true` are no longer reported or masked.
