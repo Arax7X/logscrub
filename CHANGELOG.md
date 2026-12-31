@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Settings such as `has_password=true` are no longer reported or masked.
 - `PWD=/home/...` in sudo lines and environment dumps is no longer treated as a password.
 - Numbers such as `+3.14159265` are no longer taken for phone numbers.
 - Rotated `.gz` logs are read directly.

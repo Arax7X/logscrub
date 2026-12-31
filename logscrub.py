@@ -40,7 +40,7 @@ IBAN_COUNTRIES = frozenset(
 
 # Stand-ins that follow "password" or "token" in a log without being one.
 PLACEHOLDER = re.compile(
-    r"(?i:none|null|nil|undefined|required|expired|missing|invalid|empty)[.:)\]]*"
+    r"(?i:none|null|nil|true|false|undefined|required|expired|missing|invalid|empty)[.:)\]}]*"
     # What a framework or an earlier cleaning leaves behind.
     r"|(?i:[\[(*]*(?:filtered|redacted|hidden|masked|removed|censored)[\])*.]*)|[xX]{3,}"
     r"|\*{3,}|%s|%\(\w+\)s|\$\{[^}]*\}?|\$[A-Z_][A-Z0-9_]*|\{\{?\s*[\w.]*\s*\}{0,2}")
