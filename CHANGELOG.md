@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Numbers such as `+3.14159265` are no longer taken for phone numbers.
 - Rotated `.gz` logs are read directly.
 - Shopify and DigitalOcean access tokens are masked.
 - Phone numbers that start with a country code, such as `+44 7700 900123`, are masked as `<phone_1>`.

@@ -126,7 +126,8 @@ RULES = [
     ("mac", r"(?<![\w:-])[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![\w:-])", None),
     # Only numbers written with a country code; others look like any long number.
     ("phone", r"(?<![\w+.:-])\+[1-9]\d{0,2}(?:[ .-]?(?:\(\d{1,4}\)|\d{1,12})){1,5}(?![\w-])",
-     lambda t: 9 <= sum(c.isdigit() for c in t) <= 15),
+     # A single dot makes it a decimal number, such as a change or a coordinate.
+     lambda t: 9 <= sum(c.isdigit() for c in t) <= 15 and not re.fullmatch(r"\+\d+\.\d+", t)),
     ("ip", r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)", _ip),
     ("ip", r"(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])",
      lambda t: len(t) > 6 and _ip(t)),

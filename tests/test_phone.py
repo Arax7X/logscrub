@@ -13,5 +13,6 @@ class PhoneTests(unittest.TestCase):
             self.assertEqual(self.found(f"call {number} today"), [number])
 
     def test_times_and_plain_numbers_are_left_alone(self):
-        for text in ("10:00:00+0100", "2026-12-30T10:00:00.123+01:00", "id 123456789012", "a+b=1234567890"):
+        for text in ("10:00:00+0100", "2026-12-30T10:00:00.123+01:00", "id 123456789012", "a+b=1234567890",
+                     "delta=+1.234567890", "lat +52.3702157", "balance +1000000.000"):
             self.assertEqual(self.found(text), [], text)
