@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Postman API keys are masked.
 - Linear API keys are masked.
 - age secret keys are masked.
 - HashiCorp Vault tokens are masked.
