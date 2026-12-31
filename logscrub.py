@@ -118,7 +118,7 @@ RULES = [
                r"|;(?!(?:HttpOnly|Secure)\b|[\w .\[\]-]{0,40}[=:])(?=[^\s\"'&,;<>])){3,})", None),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:(?P<v>[^\s/\"'<>]+)@", None),
-    ("email", r"(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
+    ("email", r"(?<![\w.+-])[\w.+-]+(?:'[\w.+-]+)*(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}", None),
     ("iban", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", _iban),
     ("iban", r"\b[a-z]{2}\d{2}[a-z0-9]{11,30}\b",
      lambda t: t[:2].upper() in IBAN_COUNTRIES and _iban(t)),
