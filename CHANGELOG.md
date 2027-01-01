@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redirected output on Windows no longer crashes on names with letters outside its codepage.
 - Cutting the output short, as with `| head`, no longer ends in an error.
 - Numbers such as (020) 555-1234 are hidden.
 - Passwords and tokens in an encoded address (`password%3D...`) are removed.
