@@ -6,6 +6,7 @@ import gzip
 import zlib
 import io
 import ipaddress
+import os
 import re
 import sys
 from collections import Counter
@@ -404,6 +405,8 @@ def main(argv=None):
             finally:
                 if name != "-":
                     stream.close()
+        except BrokenPipeError:
+            raise
         except (OSError, ValueError, EOFError, zlib.error) as error:
             print(f"logscrub: {label}: {error}", file=sys.stderr)
             if args.github:
@@ -418,5 +421,17 @@ def main(argv=None):
     return status or (1 if args.check and scrubber.counts else 0)
 
 
+def run():
+    """main(), but quiet when the reader of a pipe stops early, as `head` does."""
+    try:
+        code = main()
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:
+        # Send what is still buffered nowhere, so that exiting stays quiet too.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

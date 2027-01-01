@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cutting the output short, as with `| head`, no longer ends in an error.
 - Numbers such as (020) 555-1234 are hidden.
 - Passwords and tokens in an encoded address (`password%3D...`) are removed.
 - The saved login in a Docker configuration (`"auth": "..."`) is removed.
