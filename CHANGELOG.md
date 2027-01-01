@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Mailchimp keys.
 - Finds Slack app tokens.
 - Finds Telegram bot tokens.
 - Finds Microsoft Teams webhook URLs.
