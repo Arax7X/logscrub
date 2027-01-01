@@ -92,6 +92,7 @@ RULES = [
     ("token", r"\br8_[A-Za-z0-9]{37}\b", None),
     ("token", r"https://[A-Za-z0-9-]+\.webhook\.office\.com/webhookb2/[A-Za-z0-9@/_-]{40,}", None),
     ("token", r"\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b", None),
+    ("token", r"\bxapp-\d-[A-Z0-9]+-\d+-[A-Za-z0-9]{32,}", None),
     ("token", r"\bglsa_[A-Za-z0-9]{32}_[a-fA-F0-9]{8}\b", None),
     ("token", r"\bhv[sb]\.[A-Za-z0-9_-]{24,}", None),
     ("token", r"\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b", None),

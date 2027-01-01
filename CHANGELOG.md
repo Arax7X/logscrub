@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Slack app tokens.
 - Finds Telegram bot tokens.
 - Finds Microsoft Teams webhook URLs.
 - Subscription key headers and login cookies are removed.
