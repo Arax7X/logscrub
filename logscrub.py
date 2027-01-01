@@ -46,6 +46,10 @@ PLACEHOLDER = re.compile(
     r"|\*{3,}|%s|%\(\w+\)s|\$\{[^}]*\}?|\$[A-Z_][A-Z0-9_]*|\{\{?\s*[\w.]*\s*\}{0,2}")
 
 
+TOKEN_COUNT = re.compile(r"(?i)(?:max|min|num|prompt|completion|total|input|output|cached|reasoning)"
+                         r"[_-]?token[\"']?\s*[:=]\s*[\"']?\Z")
+
+
 def _ip(text: str) -> bool:
     try:
         ipaddress.ip_address(text)
@@ -242,6 +246,10 @@ class Scrubber:
                 if (kind == "secret" and value.startswith("/") and re.search(
                         r"(?<![A-Za-z_])(?:OLD)?PWD=\Z",
                         match.string[max(0, match.start() - 4):match.start() + start_of_value(match)])):
+                    return whole
+                # max_token=4096 in the logs of a language model is a count, not a credential.
+                if kind == "secret" and value.isdigit() and TOKEN_COUNT.search(
+                        match.string[max(0, match.start() - 20):match.start() + start_of_value(match)]):
                     return whole
                 if self._allowed(value):
                     return whole
