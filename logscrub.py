@@ -151,6 +151,9 @@ RULES = [
     # SQL in a database log: PASSWORD 'x' and IDENTIFIED BY 'x', with no "=" between.
     ("secret", r"(?i)\b(?:(?:user|role|grant)\b[^\n;]{0,200}?\bidentified\s+(?:with\s+['\"]?\w+['\"]?\s+)?(?:by|as)(?:\s+password)?"
                r"|(?:with|encrypted|unencrypted)\s+password)\s+'(?P<v>(?:''|\\.|[^'\\\n]){3,})'", None),
+    # Container and task definitions give a setting as {"name": "DB_PASSWORD", "value": "..."}.
+    ("secret", rf'(?i)"name"\s*:\s*"[\w.-]{{0,60}}?{KEYS}"\s*,\s*"value"\s*:\s*"(?P<v>(?:\\.|[^"\\]){{3,}})"',
+     None),
     # A quoted value can hold spaces, so it is tried before the unquoted form.
     ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<q>[\"'])"
                r"(?P<v>(?:\\.|(?!(?P=q))[^\\\n]){3,}(?:\\(?=(?P=q)))?)(?P=q)", None),
