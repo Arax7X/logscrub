@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- bcrypt and Argon2 password hashes are removed.
 - Passwords and tokens given as a `"name"` and `"value"` pair, as in container definitions, are removed.
 - Values in coloured terminal output are found; before, a colour code hid most of them.
 - Logs with many thousands of different values are no longer slow to clean.

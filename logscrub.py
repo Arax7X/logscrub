@@ -87,6 +87,8 @@ RULES = [
               r"|npm_[A-Za-z0-9]{36}|[sr]k_(?:live|test)_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{24,}"
               r"|glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}"
               r"|shp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}|do[opr]_v1_[a-f0-9]{64})", None),
+    # Password hashes can be cracked at leisure once they are shared.
+    ("secret", r"\$2[abxy]\$\d\d\$[./A-Za-z0-9]{53}|\$argon2(?:id|i|d)\$[A-Za-z0-9$=,+/.-]{30,}", None),
     ("token", r"\bya29\.[A-Za-z0-9_-]{30,}", None),
     ("token", r"\bGOCSPX-[A-Za-z0-9_-]{28}", None),
     ("token", r"\bdapi[a-f0-9]{32}\b", None),
