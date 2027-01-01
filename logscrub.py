@@ -147,6 +147,9 @@ RULES = [
     # or a cookie attribute.
     ("secret", rf"(?i){KEYS}[\"']?\s*{IS}\s*(?P<v>(?!;)(?:[^\s\"'&,;<>]"
                r"|;(?!(?:HttpOnly|Secure)\b|[\w .\[\]-]{0,40}[=:])(?=[^\s\"'&,;<>])){3,})", None),
+    # "pass=" also counts test results, so the value has to mix letters with something else.
+    ("secret", r"(?i)(?<![\w.%-])(?:pass|pw)=(?P<q>[\"']?)(?P<v>[^\s\"'&,;<>]{4,})(?P=q)",
+     lambda t: bool(re.search(r"[A-Za-z]", t) and re.search(r"[^A-Za-z]", t))),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r"(?i)\bsubscription-key[\"']?\s*[:=]\s*[\"']?(?P<v>[A-Za-z0-9]{16,})", None),
     # Login cookies, only on a Cookie line: "auth=" elsewhere is usually a setting.
