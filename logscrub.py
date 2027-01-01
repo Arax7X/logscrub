@@ -188,6 +188,9 @@ RULES = [
 COMPILED = [(kind, re.compile(pattern), test) for kind, pattern, test in RULES]
 
 
+# Terminal escape sequences: colours, cursor moves and the like.
+COLOUR = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+
 KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 
@@ -251,6 +254,19 @@ class Scrubber:
         return out + ending
 
     def line(self, text: str) -> str:
+        """The line with its values replaced.
+
+        Colour codes end in a letter that touches the next word, which hides it from
+        the patterns. A coloured line with something to remove loses its colours.
+        """
+        plain = COLOUR.sub("", text)
+        if plain == text:
+            return self._scrub(text)
+        before = sum(self.counts.values())
+        cleaned = self._scrub(plain)
+        return text if sum(self.counts.values()) == before else cleaned
+
+    def _scrub(self, text: str) -> str:
         if "key" not in self.skip:
             text = self._keys(text)
         for kind, pattern, test in COMPILED:
