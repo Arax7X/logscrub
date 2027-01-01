@@ -162,6 +162,8 @@ RULES = [
      lambda t: bool(re.search(r"[A-Za-z]", t) and re.search(r"[^A-Za-z]", t))),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
     ("secret", r'"auth"\s*:\s*"(?P<v>[A-Za-z0-9+/]{8,}={0,2})"', _login),
+    # An address inside another address has its "=" written as %3D and its "&" as %26.
+    ("secret", rf"(?i){KEYS}%3D(?P<v>(?:(?!%26|%23)[^\s\"'&,;<>]){{3,}})", None),
     ("secret", r"(?i)\bsubscription-key[\"']?\s*[:=]\s*[\"']?(?P<v>[A-Za-z0-9]{16,})", None),
     # Login cookies, only on a Cookie line: "auth=" elsewhere is usually a setting.
     ("secret", r"(?i)\bcookie:[^\n]{0,300}?\b(?:auth|auth_token|remember(?:_me|_token)?)="
