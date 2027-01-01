@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finds Telegram bot tokens.
 - Finds Microsoft Teams webhook URLs.
 - Subscription key headers and login cookies are removed.
 - Groq and Replicate API keys are found.
