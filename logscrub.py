@@ -206,14 +206,16 @@ class Scrubber:
         self.also = [re.compile(pattern) for pattern in also]
         self.allow = [re.compile(pattern) for pattern in allow]
         self.seen = {}
+        # How many different values of each kind, so a new one is numbered without recounting.
+        self.distinct = Counter()
         self.counts = Counter()
         self.in_key = False
 
     def _label(self, kind: str, value: str) -> str:
         key = (kind, value)
         if key not in self.seen:
-            number = sum(1 for k, _ in self.seen if k == kind) + 1
-            self.seen[key] = f"<{kind}_{number}>"
+            self.distinct[kind] += 1
+            self.seen[key] = f"<{kind}_{self.distinct[kind]}>"
         self.counts[kind] += 1
         return self.seen[key]
 
