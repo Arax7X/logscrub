@@ -1,6 +1,7 @@
 """Remove personal data and tokens from logs before you share them."""
 
 import argparse
+import base64
 import gzip
 import zlib
 import io
@@ -48,6 +49,15 @@ PLACEHOLDER = re.compile(
 
 TOKEN_COUNT = re.compile(r"(?i)(?:max|min|num|prompt|completion|total|input|output|cached|reasoning)"
                          r"[_-]?token[\"']?\s*[:=]\s*[\"']?\Z")
+
+
+def _login(text: str) -> bool:
+    """Base64 of "user:password", as Docker and npm configuration files keep it."""
+    try:
+        decoded = base64.b64decode(text + "=" * (-len(text) % 4), validate=True).decode("utf-8")
+    except ValueError:
+        return False
+    return ":" in decoded and decoded.isprintable()
 
 
 def _ip(text: str) -> bool:
@@ -151,6 +161,7 @@ RULES = [
     ("secret", r"(?i)(?<![\w.%-])(?:pass|pw)=(?P<q>[\"']?)(?P<v>[^\s\"'&,;<>]{4,})(?P=q)",
      lambda t: bool(re.search(r"[A-Za-z]", t) and re.search(r"[^A-Za-z]", t))),
     ("secret", r"(?i)\b(?:session(?:[_-]?id)?|sid|jsessionid|phpsessid)=(?P<v>[^\s;&,\"'<>]{8,})", None),
+    ("secret", r'"auth"\s*:\s*"(?P<v>[A-Za-z0-9+/]{8,}={0,2})"', _login),
     ("secret", r"(?i)\bsubscription-key[\"']?\s*[:=]\s*[\"']?(?P<v>[A-Za-z0-9]{16,})", None),
     # Login cookies, only on a Cookie line: "auth=" elsewhere is usually a setting.
     ("secret", r"(?i)\bcookie:[^\n]{0,300}?\b(?:auth|auth_token|remember(?:_me|_token)?)="

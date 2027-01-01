@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The saved login in a Docker configuration (`"auth": "..."`) is removed.
 - Passwords written as `pass=` or `pw=` are removed.
 - A count such as `max_token=4096` is no longer removed as a secret.
 - Finds Mailchimp keys.
