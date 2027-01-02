@@ -48,6 +48,13 @@ PLACEHOLDER = re.compile(
     r"|\*{3,}|%s|%\(\w+\)s|\$\{[^}]*\}?|\$[A-Z_][A-Z0-9_]*|\{\{?\s*[\w.]*\s*\}{0,2}")
 
 
+# Code that reads a secret from the environment, with nothing typed in to fall back on.
+ENV_LOOKUP = re.compile(
+    r"(?:(?:process|import\.meta)\.env(?:\.\w+|\[[\"']\w+[\"']\])"
+    r"|os\.environ\[[\"']\w+[\"']\]|(?:os\.getenv|os\.environ\.get|System\.getenv)\([\"']\w+[\"']\)"
+    r"|ENV\[[\"']\w+[\"']\])(?=[ \t]*(?:[,;)}\]]|$))", re.M)
+
+
 TOKEN_COUNT = re.compile(r"(?i)(?:max|min|num|prompt|completion|total|input|output|cached|reasoning)"
                          r"[_-]?token[\"']?\s*[:=]\s*[\"']?\Z")
 
@@ -290,6 +297,9 @@ class Scrubber:
                 if (kind == "secret" and value.startswith("/") and re.search(
                         r"(?<![A-Za-z_])(?:OLD)?PWD=\Z",
                         match.string[max(0, match.start() - 4):match.start() + start_of_value(match)])):
+                    return whole
+                if kind == "secret" and ENV_LOOKUP.match(
+                        match.string, match.start() + start_of_value(match)):
                     return whole
                 # arn:aws:secretsmanager:...:secret:prod/db names a secret without holding it.
                 if kind == "secret" and re.search(

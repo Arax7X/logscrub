@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Code that reads a secret from the environment, such as `process.env.API_KEY`, is left in.
 - The name in an AWS Secrets Manager ARN is no longer removed as a secret.
 - `0.0.0.0`, which stands for every address, is left in.
 - Browser versions such as `Chrome/120.0.0.0` are no longer removed as IP addresses.
