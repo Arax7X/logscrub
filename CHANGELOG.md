@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Removes Airtable, Terraform Cloud, Sentry, Supabase, Grafana Cloud, Mailgun and Fly.io tokens.
 - `--check --json` output.
 - Code that reads a secret from the environment, such as `process.env.API_KEY`, is left in.
 - The name in an AWS Secrets Manager ARN is no longer removed as a secret.

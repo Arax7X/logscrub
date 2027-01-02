@@ -99,6 +99,14 @@ RULES = [
     # Password hashes can be cracked at leisure once they are shared.
     ("secret", r"\$2[abxy]\$\d\d\$[./A-Za-z0-9]{53}|\$argon2(?:id|i|d)\$[A-Za-z0-9$=,+/.-]{30,}", None),
     ("token", r"\bya29\.[A-Za-z0-9_-]{30,}", None),
+    # Airtable, Terraform Cloud, Sentry, Supabase, Grafana Cloud, Mailgun and Fly.io.
+    ("token", r"\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}\b", None),
+    ("token", r"\b[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}", None),
+    ("token", r"\bsntry[su]_[A-Za-z0-9+/=_-]{40,}", None),
+    ("token", r"\bsb_secret_[A-Za-z0-9_-]{20,}", None),
+    ("token", r"\bglc_[A-Za-z0-9+/]{32,}={0,2}", None),
+    ("token", r"\bkey-[0-9a-f]{32}\b", None),
+    ("token", r"\bfm[12]_[A-Za-z0-9+/=_-]{40,}", None),
     ("token", r"\bGOCSPX-[A-Za-z0-9_-]{28}", None),
     ("token", r"\bdapi[a-f0-9]{32}\b", None),
     ("token", r"\bpul-[a-f0-9]{40}\b", None),
