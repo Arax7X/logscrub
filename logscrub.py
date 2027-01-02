@@ -291,6 +291,11 @@ class Scrubber:
                         r"(?<![A-Za-z_])(?:OLD)?PWD=\Z",
                         match.string[max(0, match.start() - 4):match.start() + start_of_value(match)])):
                     return whole
+                # arn:aws:secretsmanager:...:secret:prod/db names a secret without holding it.
+                if kind == "secret" and re.search(
+                        r"\barn:aws[\w-]*:secretsmanager:[\w-]*:\d*:secret:\Z",
+                        match.string[max(0, match.start() - 80):match.start() + start_of_value(match)]):
+                    return whole
                 # max_token=4096 in the logs of a language model is a count, not a credential.
                 if kind == "secret" and value.isdigit() and TOKEN_COUNT.search(
                         match.string[max(0, match.start() - 20):match.start() + start_of_value(match)]):
