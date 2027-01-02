@@ -6,6 +6,7 @@ import gzip
 import zlib
 import io
 import ipaddress
+import json
 import os
 import re
 import sys
@@ -390,6 +391,8 @@ def main(argv=None):
                         help="list the lines that have something, exit 1 if any do")
     parser.add_argument("--github", action="store_true",
                         help="with --check, print GitHub Actions annotations")
+    parser.add_argument("--json", action="store_true",
+                        help="with --check, print the lines that have something as JSON")
     parser.add_argument("--list-kinds", action="store_true", help="show what is removed and stop")
     args = parser.parse_args(argv)
     if args.list_kinds:
@@ -397,6 +400,8 @@ def main(argv=None):
         return 0
     if args.github and not args.check:
         parser.error("--github needs --check")
+    if args.json and (not args.check or args.github):
+        parser.error("--json needs --check, without --github")
     try:
         scrubber = Scrubber(args.keep, args.also, args.keep_private_ips, args.allow)
     except re.error as error:
@@ -421,6 +426,7 @@ def main(argv=None):
             print(f"logscrub: {error}", file=sys.stderr)
             return 2
     status = 0
+    found = []
     for name in names:
         label = "stdin" if name == "-" else name
         scrubber.in_key = False
@@ -441,7 +447,9 @@ def main(argv=None):
                     kinds = ", ".join(sorted(scrubber.counts - before))
                     if not kinds:
                         continue
-                    if args.github:
+                    if args.json:
+                        found.append({"file": label, "line": number, "kinds": kinds.split(", ")})
+                    elif args.github:
                         print(f"::error file={_escape(label, True)},line={number},"
                               f"title=logscrub::{kinds}")
                     else:
@@ -459,6 +467,8 @@ def main(argv=None):
             status = 2
     if args.output and not args.check:
         out.close()
+    if args.json:
+        print(json.dumps(found, indent=2))
     summary = ", ".join(f"{n} {kind}" for kind, n in sorted(scrubber.counts.items()))
     print(f"logscrub: {summary or 'nothing'} {'found' if args.check else 'removed'}",
           file=sys.stderr)
