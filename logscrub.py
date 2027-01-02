@@ -295,6 +295,9 @@ class Scrubber:
                 if kind == "secret" and value.isdigit() and TOKEN_COUNT.search(
                         match.string[max(0, match.start() - 20):match.start() + start_of_value(match)]):
                     return whole
+                # 0.0.0.0 means "every address" and points at nobody.
+                if kind == "ip" and value == "0.0.0.0":
+                    return whole
                 if self._allowed(value):
                     return whole
                 if test and not test(value):

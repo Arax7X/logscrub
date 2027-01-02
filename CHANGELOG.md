@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `0.0.0.0`, which stands for every address, is left in.
 - Browser versions such as `Chrome/120.0.0.0` are no longer removed as IP addresses.
 - A setting after the word Bearer, such as `expires_in=3600`, is no longer removed as a token.
 - bcrypt and Argon2 password hashes are removed.
