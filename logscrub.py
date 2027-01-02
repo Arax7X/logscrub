@@ -187,7 +187,9 @@ RULES = [
     ("phone", r"(?<![\w+.:-])\+[1-9]\d{0,2}(?:[ .-]?(?:\(\d{1,4}\)|\d{1,12})){1,5}(?![\w-])",
      # A single dot makes it a decimal number, such as a change or a coordinate.
      lambda t: 9 <= sum(c.isdigit() for c in t) <= 15 and not re.fullmatch(r"\+\d+\.\d+", t)),
-    ("ip", r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)", _ip),
+    # Browsers write their version as Chrome/120.0.0.0, which is not an address.
+    ("ip", r"(?<![\w.])(?!(?<=[A-Za-z]/)\d{1,3}\.0\.0\.0(?![\d.]))(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)",
+     _ip),
     ("ip", r"(?<![\w:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])",
      lambda t: len(t) > 6 and _ip(t)),
 ]

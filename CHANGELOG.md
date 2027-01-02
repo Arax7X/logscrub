@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Browser versions such as `Chrome/120.0.0.0` are no longer removed as IP addresses.
 - A setting after the word Bearer, such as `expires_in=3600`, is no longer removed as a token.
 - bcrypt and Argon2 password hashes are removed.
 - Passwords and tokens given as a `"name"` and `"value"` pair, as in container definitions, are removed.
