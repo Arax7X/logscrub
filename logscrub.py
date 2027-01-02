@@ -78,7 +78,8 @@ IS = r"(?:=>|:=|[=:])"
 
 # (kind, pattern, extra test). A group called "v" limits what gets replaced.
 RULES = [
-    ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/=-]{8,})",
+    # "=" only pads the end: in "Bearer expires_in=3600" what follows is another setting.
+    ("token", r"(?i)\b(?:bearer|basic)\s+(?P<v>[A-Za-z0-9._~+/-]{8,}={0,2})(?![A-Za-z0-9._~+/=-])",
      # "basic authentication" is a phrase, not a credential.
      lambda t: not (t.rstrip(".").isalpha() and (t.islower() or t.istitle()))),
     ("token", r"\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*", None),
